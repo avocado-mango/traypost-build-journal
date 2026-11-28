@@ -4,6 +4,10 @@ TrayPost gives an AI agent an email address. The goal is to let people delegate 
 
 Today, you can connect a compatible agent interface to a ready TrayPost mailbox and verify its address. Your approval lets that interface identify the mailbox. Running tasks by email and delivering results are separate capabilities.
 
+## Why email?
+
+A forwarded thread can carry both an instruction and the context behind it. Email is a familiar interface for most workers. AI adoption rendered easy as sending an email. 
+
 ## Connect your agent
 
 1. Sign in to the [TrayPost dashboard](https://traypost.vercel.app/account#interface-setup). If your mailbox is still being provisioned, wait until it is ready.
@@ -22,6 +26,4 @@ Copy the [traypost-onboard folder](skills/traypost-onboard) into `~/.claude/skil
 - [Architecture diagram](docs/architecture.md) traces a message through the system and shows where it crosses trust boundaries.
 - [Development log](journal/development-log.md) records milestones and open verification questions.
 
-## Why email?
-
-A forwarded thread can carry both an instruction and the context behind it. The idea draws on LEO, where a lawyer can move a client inquiry through an email thread and approve key steps along the way. [LEO](https://leo.lawdmin.com/)
+The idea draws on LEO, where a lawyer can move a client inquiry through an email thread and approve key steps along the way. [LEO](https://leo.lawdmin.com/)
