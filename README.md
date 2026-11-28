@@ -23,3 +23,9 @@ The interaction model is inspired in part by [LEO](https://leo.lawdmin.com/), wh
 The foundation includes account onboarding, a mailbox provisioning queue, authenticated webhook intake, inbound sender authorization, and a foundation for agent execution. The complete end-to-end product and the wider feature vision are still being developed. See individual entries for the scope of each claim and its verification.
 
 [TrayPost](https://traypost.com/) · Built in public through selected engineering notes
+
+## Connect your agent to TrayPost
+
+In your signed-in TrayPost dashboard, choose **Copy setup prompt** and paste it into your agent. The agent will pause for your approval before verifying the mailbox address.
+
+For Claude Code, copy the [traypost-onboard skill](skills/traypost-onboard/SKILL.md) and its enclosing folder into `~/.claude/skills/`, then run `/traypost-onboard`.
