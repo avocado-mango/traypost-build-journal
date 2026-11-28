@@ -1,6 +1,6 @@
 # TrayPost: Email-first AI agent
 
-**A public build journal about the product decisions and engineering behind TrayPost.**
+**Make AI Adoption as simple as sending an email**
 
 Most people already coordinate work in email. TrayPost explores a simple idea: give an AI agent an address, let a person send or forward a message from their existing email client, and return useful work in the same familiar channel.
 
