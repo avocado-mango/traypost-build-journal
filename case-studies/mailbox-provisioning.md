@@ -18,9 +18,6 @@ The change was reviewed, merged, and deployed with its gate initially paused. A 
 
 The test coverage included the default pause, operator enable and pause, the shared cap, the rolling window, and direct bypass permissions, alongside existing mailbox worker regression tests. After rollout the worker reported an open gate, but the queue was empty: a fresh controlled reservation is still needed to verify the entire provider flow through the new gate.
 
-## What this does not solve
-
-The gate limits provisioning claims, not account signups, authentication email volume, or provider billing as a whole. Monitoring and tested alert delivery remain important. It also does not replace verification of account ownership or a policy for deleting provider mailboxes and associated data.
 
 ## What I learned
 
