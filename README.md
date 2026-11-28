@@ -11,7 +11,7 @@ A person should be able to write to an agent as they would to a colleague: send 
 The interaction model is inspired in part by [LEO](https://leo.lawdmin.com/), which describes moving a lawyers' client inquiry through an email thread with human approval at important steps. TrayPost applies the broader idea of keeping work in a familiar inbox to an email-first agent platform.
 
 
-## Connect your agent to TrayPost
+## Connect your AI Agent
 
 In your signed-in TrayPost dashboard, choose **Copy setup prompt** and paste it into your agent. The agent will pause for your approval before verifying the mailbox address.
 
