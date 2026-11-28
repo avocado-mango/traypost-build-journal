@@ -2,6 +2,42 @@
 
 A selective record of product and engineering work. Dates describe when the work was reviewed or completed, not necessarily the first time a feature was conceived.
 
+## November 29, 2026 · From an existing agent to a first private Gmail reply
+
+### Goal
+
+I want someone who already uses an agent to get value from it in the inbox where they work. I’ll count activation when a verified owner confirms the first useful, private Gmail reply from the agent they selected.
+
+### Reference
+
+I borrowed the onboarding sequence from Vercel’s walkthrough for connecting provider credentials. I liked being able to test a connection and then inspect which credential served an actual request. I’m applying that idea to TrayPost by asking for evidence that the selected agent answered and that its answer reached the owner. [Vercel walkthrough](https://vercel.com/academy/ai-gateway/bring-your-own-keys)
+
+### User job to be done
+
+> I already use an agent configured for my work. I want to forward a thread from Gmail to that agent and get its answer privately, so I can act on it before deciding what to share with the people on the thread.
+
+### Proposed experience
+
+1. I select my existing hosted agent and test it with a harmless request whose answer I can recognize.
+2. I confirm its TrayPost address and see the same agent and address when I return to the dashboard.
+3. I send a short test message from Gmail, see which step it has reached, and confirm arrival in my inbox without granting Gmail read access.
+
+### Progress and evidence
+
+I built a dashboard flow that looks up a Claude Managed Agent or Cursor Cloud Agent by ID without sending email content. I also built a setup prompt for pairing a compatible agent interface with a mailbox.
+
+I tested mailbox identification in production before approval, after approval, and after disconnecting. I could retrieve the expected address only while approval was active. I also verified that flow in Codex desktop on macOS with a credential stored in Keychain.
+
+### Acceptance criteria still open
+
+- [ ] I can confirm for each supported provider that the exact agent I selected answered my test message. I still need a supported way to invoke a saved ChatGPT agent and a real-account execution test for Claude and Cursor.
+- [ ] I receive exactly one answer from the assigned address, including after a delivery retry. I can verify that the original sender and other thread participants receive no copy.
+- [ ] I can resume setup after a refresh, recover from expired credentials or failed delivery, and revoke access before pending work uses an old connection.
+
+### Success measures
+
+I’ll measure the share of verified users who start connecting an agent and then confirm their first private reply. I’ll also measure elapsed time from starting setup to that confirmation and report both measures by provider.
+
 ## 2026-11-28 — Control mailbox provisioning
 
 **Problem:** Automated onboarding could cause many accounts to create external mailbox provisioning work.
