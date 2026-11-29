@@ -8,7 +8,7 @@ I studied Google's recent Agent Retrieval release and Amazon Bedrock's retrieval
 
 **Implemented and verified:** Workspace-scoped email execution and private delivery passed a controlled staging rehearsal. Retrieval profiles, collection grants, limits and pinned queue-time policies were merged after staging checks. In Phase 4 staging tests, both workers excluded unauthorized passages, stopped before provider submission after revocation, and reused quota reservations across retries.
 
-**In progress:** Citation verification passed synthetic staging scenarios, including rejection of a swapped citation and denial after access was revoked. That code was uncommitted when recorded. Preset quality benchmarks, broader citation and load coverage, hosted worker verification and the general-availability email flow remain open.
+**In progress:** Citation verification passed synthetic staging scenarios, including rejection of a swapped citation and denial after access was revoked. Those citation changes were subsequently committed on the Phase 4 branch; the phase remains in progress. Preset quality benchmarks, broader citation and load coverage, hosted worker verification and the general-availability email flow remain open.
 
 These results do not establish a production-ready end-to-end retrieval service. [Read the retrieval case study](../case-studies/authorized-retrieval.md) for the design, source material, evidence and limitations.
 
