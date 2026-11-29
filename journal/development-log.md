@@ -2,13 +2,15 @@
 
 A selective record of product and engineering work. Dates describe when the work was reviewed or completed, not necessarily the first time a feature was conceived.
 
-## November 30, 2026 · Connecting agent interfaces with a CLI helper and MCP
+## November 30, 2026 · Connecting agent interfaces with CLI, MCP, and npm
 
 **Goal:** Let someone identify their approved TrayPost mailbox from an existing agent interface, while keeping the private pairing credential outside chat. Mailbox identification is a separate capability from running email tasks or sending replies.
 
 **Engineering:** I built a client-specific command-line helper that stores a private credential in the operating system's credential store, derives a public approval code, and looks up the mailbox after the owner approves that code. A private local MCP server exposes the same narrow lookup to a compatible desktop client. The design separates credential access from the HTTPS request and MCP response, disables redirects, and avoids a file-backed credential fallback.
 
 I added landing-page setup prompts for Claude, ChatGPT and Cursor across macOS, Windows and Linux. The ChatGPT prompt includes instructions for the local MCP plugin when the client supports it. A sandboxed chat still needs access to a compatible tool and credential store: running the helper in a separate terminal does not by itself connect that chat.
+
+**npm distribution:** I packaged the mailbox helper as `@alexnpm2372/traypost-cli@0.1.0` with a `traypost` executable so users can install it without access to the private repository. A locally built tarball installed outside that repository. At the last completed check, npm publication was reported staged for approval and the public registry still returned 404; public installation was not yet verified. A separately installable npm distribution for the MCP server remains a planned requirement, not a verified release.
 
 **Verification:** The original controlled macOS walkthrough passed approval, fresh-session lookup and revocation for the three tested client configurations. ChatGPT's post-disconnect check used a fresh local Codex session with the same fingerprint. The subsequent refactor passed local build, type, pairing and schema checks, but its full three-client live walkthrough was not repeated. Platform-specific setup passed local pairing and bundle tests; native Windows and Linux credential-store flows remain unverified end to end.
 
