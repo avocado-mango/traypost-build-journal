@@ -26,7 +26,7 @@ flowchart LR
     Store --- Gate
 ```
 
-Solid lines illustrate foundation components represented in the implementation. The dashed reply path is an intended flow; the diagram does not assert that the entire email-to-reply experience is production-ready. Retrieval policy and workspace controls are represented in merged code. Authorized passage retrieval and citation verification have staging evidence, but Phase 4 is still in progress and citation verification was uncommitted when last recorded.
+Solid lines illustrate foundation components represented in the implementation. The dashed reply path is an intended flow; the diagram does not assert that the entire email-to-reply experience is production-ready. Retrieval policy and workspace controls are represented in merged code. Authorized passage retrieval and citation verification have staging evidence, but Phase 4 is still in progress and citation verification was subsequently committed on the Phase 4 branch.
 
 ## Design choices
 
