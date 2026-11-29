@@ -1,45 +1,53 @@
-# Building retrieval for an email agent
+# Designing agentic workflows: context, evidence, and access
 
 *November 30, 2026 · Work in progress; staging results are not a production release.*
 
-Agentic workflows depend on three connected foundations: managing the context an agent receives, checking whether evidence supports its claims, and preventing information from crossing authorization boundaries. These principles shape how I designed retrieval for TrayPost.
+An agentic workflow gathers information, reasons over it, and acts or produces an answer. Each step raises three connected questions: what context should the agent receive, what evidence supports its claims, and who is allowed to see the information it uses or produces? I use TrayPost, an email interface for agents, to explore these concerns in a real workflow.
+
+The three pillars are **context management**, **hallucination prevention**, and **leakage prevention**. None is solved by retrieval alone: context needs limits, citations need claim checks, and access must be rechecked as permissions change.
 
 ## What I studied
 
-Google's November 24 [Agent Retrieval announcement](https://developers.googleblog.com/from-files-to-cited-answers-in-one-api-call-managed-ingestion-and-searchdocuments-in-agent-retrieval/) describes managed file ingestion and SearchDocuments, which returns passages with source page ranges or video timestamps. It made provenance a first-class design concern: if an agent uses a passage, I should be able to find the original material and check what it actually says.
+Google's November 24 [Agent Retrieval announcement](https://developers.googleblog.com/from-files-to-cited-answers-in-one-api-call-managed-ingestion-and-searchdocuments-in-agent-retrieval/) describes managed file ingestion and SearchDocuments, which returns passages with document page ranges or video timestamps. It highlighted the value of carrying source locations alongside retrieved evidence so a reader can trace an answer back to its context.
 
-Amazon Bedrock's [agentic retrieval configuration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_AgenticRetrieveConfiguration.html) exposes choices such as retrieval iteration limits and reranking model configuration. Its [knowledge base retrieval reference](https://github.com/aws/agent-toolkit-for-aws/blob/main/plugins/aws-core/skills/amazon-bedrock/references/knowledge-bases-retrieval.md) also discusses retrieval options and filtering. I took the broader lesson that retrieval should be configurable, with explicit bounds and a measurable precision–recall tradeoff.
+Amazon Bedrock's [agentic retrieval configuration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_AgenticRetrieveConfiguration.html) exposes settings for retrieval iterations and reranking. Its [knowledge base retrieval reference](https://github.com/aws/agent-toolkit-for-aws/blob/main/plugins/aws-core/skills/amazon-bedrock/references/knowledge-bases-retrieval.md) also discusses retrieval options and filtering. I used these references to think about configurable retrieval, bounded work, and the precision–recall tradeoff.
 
-These were design references, not a claim that TrayPost uses Google's managed ingestion or Amazon Bedrock's retrieval API. TrayPost's implementation and tests described below are its own.
+These are design references, not claims that TrayPost uses Google's managed ingestion or Amazon Bedrock's retrieval API. The implementation below is TrayPost's own. The separate [Agent Retrieval PRD](../docs/agent-retrieval-prd.md) records the product requirements and release criteria.
 
-## 1. Context management: give a run the right evidence
+## Context management: select and bound what enters a run
 
-A workspace admin can configure collections, grants and passage limits. Members can maintain private retrieval profiles, choose a default per workspace, and select a scope and a Precision or Recall preset. The interface shows both a requested limit and the effective limit after workspace policy applies. Versioned connector and ranker definitions share configuration schemas between forms and server validation; this lets an admin add another configured collection without a code deployment.
+An agent can be distracted by irrelevant material or lose essential instructions when a context budget fills. A useful workflow needs to preserve the triggering request while choosing relevant evidence within explicit limits.
 
-When a run is queued, it pins its profile revision, scope, eligible collections, passage cap and execution target. A later profile edit cannot expand that run's original scope. Revocations and tighter limits still apply at execution. Both the standard and connected-provider workers use a shared retrieval path, reserve room for the triggering email, deduplicate authorized passages, and enforce configurable input bounds.
+In TrayPost, workspace admins configure collections, grants and passage limits. Members maintain private retrieval profiles, select a scope and a Precision or Recall preset, and choose a default per workspace. The interface shows the requested passage count and the effective limit after workspace policy applies. Versioned connector and ranker definitions share configuration schemas between forms and server validation; an admin can add another configured collection without a code deployment.
 
-On staging, signed-in admin and member checks covered private profiles, independent defaults, grants and revocation. For both worker roles, synthetic tests checked visible thread messages and granted collection passages, and six revocation scenarios made zero provider-adapter calls. A separate quota test used concurrent database sessions: runs competing for the final workspace allowance did not both consume it. Retries reused a run's reservation, and quota-exhausted runs made zero adapter calls.
+A queued run pins its profile revision, scope, eligible collections, passage cap and execution target. A later edit cannot expand its original scope. Both worker paths use shared retrieval, reserve room for the triggering email, deduplicate authorized passages and enforce configurable input bounds. Workspace quotas are reserved atomically and reused across retries.
 
-## 2. Hallucination prevention: make claims inspectable
+**Evidence:** Signed-in staging checks covered profiles, workspace-specific defaults and collection grants. Under both worker roles, synthetic tests checked visible thread messages and granted collection passages. In a separate concurrency test, runs competing for the final workspace quota did not both consume it; retries reused their reservation, and quota-exhausted runs made zero provider-adapter calls. These tests used staging roles and recording adapters, not live provider delivery.
 
-A citation should identify the source revision and passage range, not just point to something on the same topic. I added server-side verification in the Phase 4 work in progress. A staging test used two authorized passages: one said the budget was approved; the other said it was on tomorrow's agenda. The supporting passage passed, while swapping in the agenda passage was rejected. The original revision and range remained resolvable after a newer revision was indexed.
+## Hallucination prevention: test the support behind a claim
 
-Both worker roles passed ten synthetic citation scenarios on staging. The check is deliberately extractive and can reject unsupported paraphrases; it does not prove that all generated answers are true or eliminate hallucinations. The citation code was uncommitted at the time of this entry. Source-type coverage, real provider behavior, and the full release evaluation remain open.
+An agent can produce a fluent answer that its sources do not support. A link to a real document is insufficient if the cited passage says something different. I designed the workflow to preserve an evidence identifier and source location through retrieval, then check claims against their cited passages.
 
-## 3. Leakage prevention: recheck access at the boundary
+For Phase 4, I added server-side citation verification for both workers. One staging scenario presented two authorized passages: one said the budget was approved; the other said it was on tomorrow's agenda. The supporting passage passed, while swapping in the agenda passage was rejected. The original revision and range remained resolvable after a newer revision was indexed.
 
-A mailbox belongs to a workspace. Signed inbound mail is resolved against the receiving workspace and the sender's active membership. A run's initially permitted scope is an upper bound, not a permanent authorization: both workers recheck access before submission. Citation opening also rechecks current viewer access; in staging, revoking passage or collection access after completion returned no citation rows.
+**Evidence and limits:** Ten synthetic citation scenarios passed on staging. The verification is deliberately extractive and can reject unsupported paraphrases; it does not prove an answer true or eliminate hallucinations. The citation changes are committed on the Phase 4 branch, which remains in progress. Source-type coverage, live provider behavior, and the full release evaluation remain open.
 
-Phase 2 staging tests denied swapped cross-workspace execution tokens and a mismatched delivery grant. Revoking membership stopped execution or a queued send. Personal and company test emails produced private replies to the verified sender as sole recipient. The test used live mail transport but locally invoked workers, a harness-created intake event, and deterministic model output; it did not verify deployed webhook routing or hosted model availability.
+## Leakage prevention: enforce access throughout the workflow
 
-This is access control, not a claim that the model never receives personal information. The retrieval PRD allows names and email addresses present in authorized email subject or body text to reach the model while excluding extra routing fields and provider metadata. The consolidated general-availability plan proposes removing email addresses from agent-visible input for its future Claude flow. These are scoped requirements whose relationship still needs clarification before making a general privacy promise.
+An agent may encounter material belonging to different people or workspaces. Permissions can also change while a task waits in a queue. Preventing leakage requires checking access when information is retrieved, when it is submitted to the model, when a citation is opened, and when a result is delivered.
 
-## What remains
+TrayPost binds each mailbox to a workspace and resolves signed inbound mail against that workspace and the sender's active membership. A run's pinned scope is an upper bound, not a permanent grant: current revocations and tighter limits still apply before submission. Opening a citation rechecks the viewer's current access.
 
-- Complete and review Phase 4, including citation verification, warm-cache and source-type coverage, access checks through delivery, representative load, and an email-only fallback with expanded retrieval disabled.
-- Evaluate Precision and Recall on the same versioned, labeled queries, permissions and input budget. The PRD's release targets are at least 90% precision and 60% recall for Precision, and at least 85% recall and 65% precision for Recall. Either preset returning an unauthorized passage blocks release. These are targets, not measured results.
-- Validate the revised email-body preservation behavior through the documented hosted staging gate. The earlier hosted private-reply rehearsal used the previous redaction behavior.
-- Complete the general-availability path: continuously operated workers, ordinary-subject prompts, private delivery across retries, and two-owner production acceptance. A controlled single-owner Claude reply and retry are evidence of a pilot, not broad availability.
-- Rehearse selective recovery from shared tables, and complete account-deletion and provider-cleanup verification before making recovery or deletion guarantees.
+**Evidence and limits:** In six synthetic staging scenarios, revocation before model submission caused zero provider-adapter calls. Citation tests returned no rows after passage or collection access was revoked. Phase 2 tests denied swapped cross-workspace execution tokens and a mismatched delivery grant; membership revocation stopped execution or a queued send. Personal and company test emails produced private replies to the verified sender as sole recipient. The rehearsal used live mail transport but locally invoked workers, a harness-created intake event, and deterministic model output. It did not verify deployed webhook routing or hosted model availability. A separate citation check immediately before delivery is still being implemented.
 
-The [retrieval PRD](https://app.notion.com/p/4250d9da6c7e80c9aa94eea4683238bd) and [consolidated remaining-tasks record](https://app.notion.com/p/4270d9da6c7e80919ae0eaeabb11807e) contain the full acceptance criteria and operational follow-up. Access to those working documents may be restricted. This case study summarizes the evidence available on November 30 in Korea time.
+Access control is not a promise that personal information never reaches a model. The retrieval PRD permits names and email addresses present in authorized email subject or body text while excluding extra routing fields and provider metadata. The consolidated general-availability plan proposes removing email addresses from agent-visible input for its future Claude flow. The relationship between these scoped requirements still needs clarification before making a general privacy promise.
+
+## What comes next
+
+- Complete Phase 4 review and staging gates, including warm-cache and source-type coverage, citation access through delivery, representative load, and an email-only fallback with expanded retrieval disabled.
+- Measure both retrieval presets against the same versioned, labeled queries, permissions and input budget. The [PRD](../docs/agent-retrieval-prd.md) records the thresholds; they are release targets, not achieved scores.
+- Validate the revised email-body preservation behavior through the hosted staging gate. The earlier hosted private-reply rehearsal used the previous redaction behavior.
+- Complete continuously operated workers, ordinary-subject prompts, retry-safe private delivery and two-owner production acceptance. A controlled single-owner Claude reply and retry demonstrate a pilot, not broad availability.
+- Rehearse selective recovery from shared tables and verify account deletion and provider cleanup before offering recovery or deletion guarantees.
+
+The [Agent Retrieval PRD](../docs/agent-retrieval-prd.md) is a separate public requirements snapshot. The original [Notion PRD](https://app.notion.com/p/4250d9da6c7e80c9aa94eea4683238bd) and [consolidated remaining-tasks record](https://app.notion.com/p/4270d9da6c7e80919ae0eaeabb11807e) contain the complete working criteria and may require access. This case study records evidence available on November 30 in Korea time.
