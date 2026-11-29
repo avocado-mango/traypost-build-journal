@@ -2,7 +2,7 @@
 
 *November 30, 2026 · Work in progress; staging results are not a production release.*
 
-I want to delegate from an inbox without asking an agent to search everything I can access or accept an answer simply because it sounds convincing. That led me to three connected problems: manage the context sent to the model, check whether evidence supports an answer, and prevent information from crossing an authorization boundary.
+Agentic workflows depend on three connected foundations: managing the context an agent receives, checking whether evidence supports its claims, and preventing information from crossing authorization boundaries. These principles shape how I designed retrieval for TrayPost.
 
 ## What I studied
 
