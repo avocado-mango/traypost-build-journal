@@ -23,6 +23,7 @@ Copy the [traypost-onboard folder](skills/traypost-onboard) into `~/.claude/skil
 ## Build journal
 
 - [How TrayPost limits mailbox provisioning across workers](case-studies/mailbox-provisioning.md) explains the decision to put a shared quota and pause control around mailbox creation.
+- [Building retrieval for an email agent](case-studies/authorized-retrieval.md) follows the design of bounded context, inspectable evidence, and workspace access controls.
 - [Architecture diagram](docs/architecture.md) traces a message through the system and shows where it crosses trust boundaries.
 - [Development log](journal/development-log.md) records milestones and open verification questions.
 

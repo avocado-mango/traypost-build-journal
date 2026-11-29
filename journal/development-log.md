@@ -2,6 +2,16 @@
 
 A selective record of product and engineering work. Dates describe when the work was reviewed or completed, not necessarily the first time a feature was conceived.
 
+## November 30, 2026 · Designing retrieval around context, evidence, and access
+
+I studied Google's recent Agent Retrieval release and Amazon Bedrock's retrieval controls while designing TrayPost's own retrieval system. The questions were practical: what context should a run receive, how can a reader inspect support for a claim, and how do I keep evidence inside the right workspace?
+
+**Implemented and verified:** Workspace-scoped email execution and private delivery passed a controlled staging rehearsal. Retrieval profiles, collection grants, limits and pinned queue-time policies were merged after staging checks. In Phase 4 staging tests, both workers excluded unauthorized passages, stopped before provider submission after revocation, and reused quota reservations across retries.
+
+**In progress:** Citation verification passed synthetic staging scenarios, including rejection of a swapped citation and denial after access was revoked. That code was uncommitted when recorded. Preset quality benchmarks, broader citation and load coverage, hosted worker verification and the general-availability email flow remain open.
+
+These results do not establish a production-ready end-to-end retrieval service. [Read the retrieval case study](../case-studies/authorized-retrieval.md) for the design, source material, evidence and limitations.
+
 ## November 29, 2026 · From an existing agent to a first private Gmail reply
 
 ### Goal
