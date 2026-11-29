@@ -24,6 +24,7 @@ Copy the [traypost-onboard folder](skills/traypost-onboard) into `~/.claude/skil
 
 - [How TrayPost limits mailbox provisioning across workers](case-studies/mailbox-provisioning.md) explains the decision to put a shared quota and pause control around mailbox creation.
 - [Designing agentic workflows: context, evidence, and access](case-studies/authorized-retrieval.md) follows the design of bounded context, inspectable evidence, and workspace access controls.
+- [CLI and MCP mailbox pairing PRD](docs/cli-mcp-prd.md) describes interface setup, approval, verification, and remaining platform checks.
 - [Agent Retrieval PRD](docs/agent-retrieval-prd.md) records the product requirements and release criteria separately from the case study.
 - [Architecture diagram](docs/architecture.md) traces a message through the system and shows where it crosses trust boundaries.
 - [Development log](journal/development-log.md) records milestones and open verification questions.
