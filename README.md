@@ -14,6 +14,19 @@ A forwarded thread can carry both an instruction and the context behind it. Emai
 2. Choose **Copy setup prompt** and paste it into your agent. The agent needs a private credential store and an HTTPS request tool that can use the stored token without exposing it or following redirects.
 3. Review the public approval code from your agent and approve mailbox identification in the dashboard. Your agent will show the address it verified. Confirm that it matches your mailbox.
 
+### Install the CLI and MCP server
+
+The [CLI](https://www.npmjs.com/package/@alexnpm2372/traypost-cli) and [MCP server](https://www.npmjs.com/package/@alexnpm2372/traypost-mailbox-mcp) are public npm packages. Install them on the computer where your compatible local agent host can access your credential store:
+
+```sh
+npm install -g @alexnpm2372/traypost-cli
+npm install -g @alexnpm2372/traypost-mailbox-mcp
+```
+
+The CLI requires Node.js 22+ and Python 3.9+ with venv; Windows also needs the Python `py` launcher. Run `traypost setup`, then `traypost claude approval` (or use `cursor` or `chatgpt`) and approve the public code in your dashboard. Run `traypost claude identify` with the same client name and confirm the returned address.
+
+To make lookup available to a compatible local MCP host, run `traypost-mcp config claude` (substitute your selected client), add the printed server entry to that host's configuration, reload its tools, and ask it to call `identify_mailbox`. The host must access the same OS credential store and user session. Installing a package or running a separate terminal lookup does not by itself connect a sandboxed chat. These tools identify an approved mailbox; execution and delivery are separate.
+
 ### Using Claude Code
 
 First check that your Claude Code environment has both tools described above. The skill supplies pairing instructions. Credential storage and authenticated requests come from your environment.
