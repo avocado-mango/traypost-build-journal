@@ -9,7 +9,11 @@ flowchart LR
     Intake --> Direction[Classify direction]
     Direction --> Auth[Verify sender and ownership]
     Auth --> Runs[Queue agent run]
-    Runs --> Work[Agent execution]
+    Runs --> Policy[Pin workspace and retrieval policy]
+    Policy --> Access[Recheck membership and source access]
+    Access --> Evidence[Bound and prepare authorized evidence]
+    Evidence --> Work[Agent execution]
+    Evidence -.-> Citations[Verify citation and viewer access]
     Work -.->|Planned delivery| Reply[Reply to the person]
     Reply -.-> Person
 
@@ -22,7 +26,7 @@ flowchart LR
     Store --- Gate
 ```
 
-Solid lines illustrate foundation components represented in the implementation. The dashed reply path is an intended flow; the diagram does not assert that the entire email-to-reply experience is production-ready.
+Solid lines illustrate foundation components represented in the implementation. The dashed reply path is an intended flow; the diagram does not assert that the entire email-to-reply experience is production-ready. Retrieval policy and workspace controls are represented in merged code. Authorized passage retrieval and citation verification have staging evidence, but Phase 4 is still in progress and citation verification was uncommitted when last recorded.
 
 ## Design choices
 
@@ -30,6 +34,7 @@ Solid lines illustrate foundation components represented in the implementation. 
 - **Verify before acting.** A provider notification is not itself permission to act on an email. Intake, direction classification, and sender authorization are separate steps.
 - **Durable work.** Queues and leases make background tasks recoverable when a worker restarts. A retry is not proof that a previous provider operation did nothing, so uncertain outcomes require care.
 - **Control shared resources.** A database-backed gate gives operators a way to pause mailbox provisioning and cap attempts across workers.
+- **Evidence and access.** A run pins its original scope while current grants and tighter limits can restrict it. Citation verification is intended to tie claims to source passages and recheck a viewer's access; tested extractive checks do not guarantee every answer is correct. [Retrieval case study](../case-studies/authorized-retrieval.md).
 - **Human control is part of the vision.** Approval points, richer tools, attachments, and memory require further product and security work.
 
 ## Boundaries and open work
