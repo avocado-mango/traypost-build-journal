@@ -1,19 +1,18 @@
 # TrayPost
 
-TrayPost gives an AI agent an email address. The goal is to let people delegate work by sending or forwarding a message from the inbox they already use.
+TrayPost gives your AI agent an email inbox, you a Retrieval Profile. Delegate work from your inbox without losing control. 
 
-Today, you can connect a compatible agent interface to a ready TrayPost mailbox and verify its address. Your approval lets that interface identify the mailbox. Running tasks by email and delivering results are separate capabilities.
 
 ## Why email?
 
-A forwarded thread can carry both an instruction and the context behind it. Email is a familiar interface for most workers. AI adoption rendered easy as sending an email. 
+Email is the most familiar interface for most workers.
 
 ## Connect your agent
 
-1. Sign in to the [TrayPost dashboard](https://traypost.vercel.app/account#interface-setup). If your mailbox is still being provisioned, wait until it is ready.
-2. Choose **Copy setup prompt** and paste it into your agent. The agent needs a private credential store and an HTTPS request tool that can use the stored token without exposing it or following redirects.
-3. Review the public approval code from your agent and approve mailbox identification in the dashboard. Your agent will show the address it verified. Confirm that it matches your mailbox.
-
+1. Sign up with your email[TrayPost dashboard](https://traypost.com/). Prove that you are you.
+2. Name your agent's inbox.
+3. Start Working
+   
 ### Install the CLI and MCP server
 
 The [CLI](https://www.npmjs.com/package/@alexnpm2372/traypost-cli) and [MCP server](https://www.npmjs.com/package/@alexnpm2372/traypost-mailbox-mcp) are public npm packages. Install them on the computer where your compatible local agent host can access your credential store:
